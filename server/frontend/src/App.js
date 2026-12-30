@@ -1,11 +1,19 @@
-import LoginPanel from "./components/Login/Login"
-import { Routes, Route } from "react-router-dom";
+import React from 'react';
+import Login from './components/Login/Login';
+import Register from './components/Register/Register';
 
-function App() {
+export default function App() {
+  const registration = /^\/register\/?$/.test(window.location.pathname);
   return (
-    <Routes>
-      <Route path="/login" element={<LoginPanel />} />
-    </Routes>
+    <>
+      <nav className="navbar navbar-light bg-light px-4" aria-label="Main navigation">
+        <a className="navbar-brand" href="/">Best Cars</a>
+        <div>
+          <a className="mr-3" href="/login/">Log in</a>
+          <a href="/register/">Sign up</a>
+        </div>
+      </nav>
+      {registration ? <Register /> : <Login />}
+    </>
   );
 }
-export default App;

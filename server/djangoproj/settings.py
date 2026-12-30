@@ -1,3 +1,4 @@
+from pathlib import Path
 """
 Django settings for djangoproj project.
 
@@ -134,5 +135,10 @@ MEDIA_URL = '/media/'
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-STATICFILES_DIRS = []
+FRONTEND_STATIC = Path(__file__).resolve().parent.parent / "frontend" / "static"
+FRONTEND_BUILD = FRONTEND_STATIC.parent / "build"
+STATICFILES_DIRS = [FRONTEND_STATIC]
+if (FRONTEND_BUILD / "static").is_dir():
+    STATICFILES_DIRS.append(FRONTEND_BUILD / "static")
+TEMPLATES[0]["DIRS"] += [FRONTEND_STATIC, FRONTEND_BUILD]
 

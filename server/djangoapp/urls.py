@@ -5,7 +5,14 @@ from django.conf import settings
 # from . import views
 
 app_name = 'djangoapp'
+from django.urls import path
+from . import auth_views
+
 urlpatterns = [
+    path("session", auth_views.session_status, name="session"),
+    path("login", auth_views.login_user, name="login"),
+    path("logout", auth_views.logout_user, name="logout"),
+    path("registration", auth_views.register_user, name="registration"),
     # # path for registration
 
     # path for login

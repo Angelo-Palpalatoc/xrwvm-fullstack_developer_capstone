@@ -50,6 +50,7 @@ let checkSession = ()=>{
         </span>
     </div>
   </div>
+<div class="ml-auto" id="account-links"><a class="mr-3" href="/login/">Log in</a><a href="/register/">Sign up</a></div>
 </nav>
 <div style="display: flex;flex-direction: column;">
 <div class="card" style="width: 50%;margin-top: 50px;align-self: center;">
@@ -60,5 +61,38 @@ let checkSession = ()=>{
   </div>
 </div>
 </div>
+<script>
+  async function renderAccountLinks() {
+    const panel = document.querySelector('#account-links');
+    try {
+      const response = await fetch('/djangoapp/session');
+      if (!response.ok) return;
+      const {userName} = await response.json();
+      if (!userName) return;
+      const name = document.createElement('span');
+      name.textContent = userName;
+      const logout = document.createElement('button');
+      logout.className = 'btn btn-outline-secondary ml-2';
+      logout.textContent = 'Log out';
+      logout.addEventListener('click', async () => {
+        const token = document.cookie.split('; ').find(value => value.startsWith('csrftoken='));
+        const result = await fetch('/djangoapp/logout', {
+          method: 'POST',
+          headers: {'X-CSRFToken': token ? decodeURIComponent(token.slice(10)) : ''},
+        });
+        if (result.ok) {
+          sessionStorage.removeItem('username');
+          window.location.reload();
+        } else {
+          logout.textContent = 'Retry logout';
+        }
+      });
+      panel.replaceChildren(name, logout);
+    } catch (error) {
+      console.error('Could not check the sign-in session:', error);
+    }
+  }
+  renderAccountLinks();
+</script>
 </body>
 </html>
