@@ -45,6 +45,8 @@ jobs:
         working-directory: server
         env:
           MONGO_URL: mongodb://127.0.0.1:27017/dealershipsDB
+          backend_url: http://127.0.0.1:3030
+          sentiment_analyzer_url: http://127.0.0.1:5050
         run: |
           set -euo pipefail
           node database/app.js > database-test.log 2>&1 &
@@ -56,9 +58,22 @@ jobs:
           curl --retry 8 --retry-connrefused -fsS http://127.0.0.1:5050/ >/dev/null
           curl --retry 8 --retry-connrefused -fsS "$base/" >/dev/null
           curl -fsS "$base/dealers" >/dev/null
-          curl -fsS "$base/djangoapp/get_dealers" | jq -e '.dealers | length > 0'
-          curl -fsS "$base/djangoapp/get_dealers/Kansas" | jq -e '.dealers | length > 0 and all(.state == "Kansas")'
-          curl -fsS "$base/djangoapp/dealer/1" | jq -e '.dealer[0].id == 1'
-          curl -fsS "$base/djangoapp/reviews/dealer/1" | jq -e '.reviews | type == "array"'
-          curl -fsS "$base/djangoapp/get_cars" | jq -e '.CarModels | length > 0'
-          curl -fsS "$base/djangoapp/analyze/Fantastic%20services" | jq -e '.sentiment == "positive"'
+          mkdir evidence
+          verify() {
+            local name="$1" path="$2" assertion="$3" body
+            body=$(curl -fsS "$base$path")
+            jq -e "$assertion" <<<"$body"
+            printf 'curl -fsS "%s"\n%s\n' "$base$path" "$body" > "evidence/$name"
+            printf 'EVIDENCE %s\n' "$name"
+          }
+          verify getalldealers /djangoapp/get_dealers '.dealers | length > 0'
+          verify getdealersbyState /djangoapp/get_dealers/Kansas '.dealers | length > 0 and all(.state == "Kansas")'
+          verify getdealerbyid /djangoapp/dealer/1 '.dealer[0].id == 1'
+          verify getdealerreviews /djangoapp/reviews/dealer/15 '.reviews | length > 0'
+          verify getallcarmakes /djangoapp/get_cars '.CarModels | length > 0'
+          verify analyzereview /djangoapp/analyze/Fantastic%20services '.sentiment == "positive"'
+      - name: Retain real API transcripts
+        uses: actions/upload-artifact@v4
+        with:
+          name: capstone-api-evidence
+          path: server/evidence/
