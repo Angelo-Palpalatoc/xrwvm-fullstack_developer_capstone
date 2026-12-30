@@ -15,6 +15,7 @@ const dealerships = new Schema({
     type: String,
     required: true
   },
+  st: String,
   address: {
     type: String,
     required: true

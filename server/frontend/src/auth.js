@@ -14,8 +14,8 @@ export async function submitAuth(action, fields = {}) {
     body: JSON.stringify(fields),
   });
   const result = await response.json().catch(() => null);
-  if (!response.ok) throw new Error(result?.status || 'The request could not be completed.');
+  if (!response.ok) throw new Error(result?.error || result?.status || 'The request could not be completed.');
   if (action === 'logout') sessionStorage.removeItem('username');
-  else sessionStorage.setItem('username', result.userName);
+  else if (result.userName) sessionStorage.setItem('username', result.userName);
   return result;
 }

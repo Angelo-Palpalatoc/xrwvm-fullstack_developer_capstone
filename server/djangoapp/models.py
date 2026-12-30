@@ -1,4 +1,30 @@
-# Uncomment the following imports before adding the Model code
+from django.core.validators import MaxValueValidator, MinValueValidator
+from django.db import models
+
+
+class CarMake(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+    description = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.name
+
+
+class CarModel(models.Model):
+    make = models.ForeignKey(CarMake, on_delete=models.CASCADE, related_name="models")
+    name = models.CharField(max_length=100)
+    body_type = models.CharField(max_length=40)
+    year = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(2015), MaxValueValidator(2023)]
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=("make", "name", "year"), name="unique_car_model_year")
+        ]
+
+    def __str__(self):
+        return f"{self.make} {self.name} ({self.year})"
 
 # from django.db import models
 # from django.utils.timezone import now

@@ -22,6 +22,9 @@ from django.conf import settings
 urlpatterns = [
     path("login/", TemplateView.as_view(template_name="index.html"), name="login-page"),
     path("register/", TemplateView.as_view(template_name="index.html"), name="register-page"),
+    path("dealers", TemplateView.as_view(template_name="index.html"), name="dealers-page"),
+    path("dealer/<int:id>", TemplateView.as_view(template_name="index.html"), name="dealer-page"),
+    path("postreview/<int:id>", TemplateView.as_view(template_name="index.html"), name="review-page"),
     path("about", TemplateView.as_view(template_name="About.html"), name="about"),
     path("contact", TemplateView.as_view(template_name="Contact.html"), name="contact"),
     path('admin/', admin.site.urls),

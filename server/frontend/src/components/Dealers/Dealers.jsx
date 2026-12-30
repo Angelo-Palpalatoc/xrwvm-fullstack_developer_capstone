@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import "./Dealers.css";
 import "../assets/style.css";
 import Header from '../Header/Header';
@@ -12,10 +12,8 @@ const Dealers = () => {
   // let root_url = window.location.origin
   let dealer_url ="/djangoapp/get_dealers";
   
-  let dealer_url_by_state = "/djangoapp/get_dealers/";
- 
   const filterDealers = async (state) => {
-    dealer_url_by_state = dealer_url_by_state+state;
+    const dealer_url_by_state = dealer_url + '/' + encodeURIComponent(state);
     const res = await fetch(dealer_url_by_state, {
       method: "GET"
     });
@@ -26,7 +24,7 @@ const Dealers = () => {
     }
   }
 
-  const get_dealers = async ()=>{
+  const get_dealers = useCallback(async ()=>{
     const res = await fetch(dealer_url, {
       method: "GET"
     });
@@ -41,10 +39,10 @@ const Dealers = () => {
       setStates(Array.from(new Set(states)))
       setDealersList(all_dealers)
     }
-  }
+  }, [dealer_url]);
   useEffect(() => {
     get_dealers();
-  },[]);  
+  }, [get_dealers]);  
 
 
 let isLoggedIn = sessionStorage.getItem("username") != null ? true : false;
